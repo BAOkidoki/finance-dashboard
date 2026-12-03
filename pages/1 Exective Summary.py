@@ -3,6 +3,7 @@
 import streamlit as st
 import pandas as pd
 
+from utils.styles import load_styles
 from utils.calculations import (
     calculate_financial_kpis
 )
@@ -17,6 +18,8 @@ from utils.insights import (
     management_commentary,
     health_score_comment
 )
+
+load_styles()
 
 # ==================================================
 # PAGE TITLE

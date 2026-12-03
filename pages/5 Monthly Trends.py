@@ -2,9 +2,12 @@
 
 import streamlit as st
 
+from utils.styles import load_styles
 from utils.visuals import (
     monthly_trend_chart
 )
+
+load_styles()
 
 st.title("📅 Monthly Trends")
 

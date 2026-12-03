@@ -3,6 +3,7 @@
 import streamlit as st
 import pandas as pd
 
+from utils.styles import load_styles
 from utils.insights import (
     management_commentary,
     health_score_comment
@@ -11,6 +12,8 @@ from utils.insights import (
 from utils.calculations import (
     calculate_financial_kpis
 )
+
+load_styles()
 
 st.title("🤖 AI Business Insights")
 

@@ -48,10 +48,10 @@ KEY_ROWS = {
 # KPI COLORS
 # -----------------------------------------------------
 
-SUCCESS_COLOR = "#22c55e"
-WARNING_COLOR = "#f59e0b"
-DANGER_COLOR = "#ef4444"
-PRIMARY_COLOR = "#2563eb"
+SUCCESS_COLOR = "#28e36d"
+WARNING_COLOR = "#ffa200"
+DANGER_COLOR = "#f42727"
+PRIMARY_COLOR = "#1454df"
 
 # -----------------------------------------------------
 # FINANCIAL HEALTH SCORE
@@ -71,7 +71,7 @@ CHART_COLORS = [
     "#ef4444",
     "#8b5cf6",
     "#14b8a6",
-    "#ec4899",
+    "#f7449e",
     "#64748b"
 ]
 

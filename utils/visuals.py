@@ -63,9 +63,9 @@ def financial_health_gauge(score):
                 "steps": [
                     {"range": [0, 60], "color": "#ef4444"},
                     {"range": [60, 80], "color": "#f59e0b"},
-                    {"range": [80, 100], "color": "#22c55e"}
+                    {"range": [80, 100], "color": "#1cca5c"}
                 ],
-                "bar": {"color": "#2563eb"}
+                "bar": {"color": "#154dc7"}
             }
         )
     )

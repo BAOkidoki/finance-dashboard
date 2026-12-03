@@ -1,8 +1,8 @@
 
-
 import streamlit as st
 import pandas as pd
 
+from utils.styles import load_styles
 from utils.visuals import (
     variance_bar_chart,
     budget_actual_chart,
@@ -13,6 +13,8 @@ from utils.insights import (
     top_variance_summary,
     top_saving_summary
 )
+
+load_styles()
 
 st.title("📊 Variance Analysis")
 

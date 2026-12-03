@@ -3,11 +3,14 @@
 import streamlit as st
 import pandas as pd
 
+from utils.styles import load_styles
 from utils.visuals import (
     expense_pie_chart,
     pareto_chart,
     ranking_chart
 )
+
+load_styles()
 
 st.title("💸 Expense Drivers")
 

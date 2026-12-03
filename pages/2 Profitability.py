@@ -2,6 +2,7 @@
 
 import streamlit as st
 
+from utils.styles import load_styles
 from utils.visuals import (
     profitability_waterfall,
     financial_health_gauge
@@ -11,6 +12,8 @@ from utils.calculations import (
     gross_margin,
     net_margin
 )
+
+load_styles()
 
 st.title("📈 Profitability Analysis")
 
