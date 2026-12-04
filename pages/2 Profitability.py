@@ -1,134 +1,563 @@
 
 
+# import streamlit as st
+# import pandas as pd
+
+# from utils.styles import load_styles
+
+# from utils.visuals import (
+#     profitability_waterfall,
+#     financial_health_gauge
+# )
+
+# load_styles()
+
+# # ==================================================
+# # PAGE TITLE
+# # ==================================================
+
+# st.title("📈 Profitability Analysis")
+
+# # ==================================================
+# # VALIDATION
+# # ==================================================
+
+# if "kpi_df" not in st.session_state:
+
+#     st.warning(
+#         "Please upload a financial file first."
+#     )
+
+#     st.stop()
+
+# kpi_df = st.session_state["kpi_df"]
+
+# # ==================================================
+# # HELPER FUNCTIONS
+# # ==================================================
+
+# def get_actual(category):
+
+#     row = kpi_df[
+#         kpi_df["Category"] == category
+#     ]
+
+#     if len(row) == 0:
+#         return 0
+
+#     return float(
+#         row.iloc[0]["Actual"]
+#     )
+
+
+# def get_budget(category):
+
+#     row = kpi_df[
+#         kpi_df["Category"] == category
+#     ]
+
+#     if len(row) == 0:
+#         return 0
+
+#     return float(
+#         row.iloc[0]["Budget"]
+#     )
+
+
+# # ==================================================
+# # KPI VALUES
+# # ==================================================
+
+# revenue = get_actual(
+#     "Revenue"
+# )
+
+# cost_of_sales = get_actual(
+#     "Cost Of Sales"
+# )
+
+# gross_profit = get_actual(
+#     "Gross Profit"
+# )
+
+# overhead = get_actual(
+#     "Overhead"
+# )
+
+# tax = get_actual(
+#     "Tax"
+# )
+
+# net_profit = get_actual(
+#     "Net Profit"
+# )
+
+# # ==================================================
+# # MARGINS
+# # ==================================================
+
+# gross_margin = 0
+
+# if revenue != 0:
+
+#     gross_margin = (
+#         gross_profit
+#         /
+#         revenue
+#     ) * 100
+
+# net_margin = 0
+
+# if revenue != 0:
+
+#     net_margin = (
+#         net_profit
+#         /
+#         revenue
+#     ) * 100
+
+# # ==================================================
+# # KPI CARDS
+# # ==================================================
+
+# c1, c2, c3, c4 = st.columns(4)
+
+# with c1:
+
+#     st.metric(
+#         "Revenue",
+#         f"LKR {revenue:,.0f}"
+#     )
+
+# with c2:
+
+#     st.metric(
+#         "Gross Profit",
+#         f"LKR {gross_profit:,.0f}"
+#     )
+
+# with c3:
+
+#     st.metric(
+#         "Gross Margin %",
+#         f"{gross_margin:.2f}%"
+#     )
+
+# with c4:
+
+#     st.metric(
+#         "Net Margin %",
+#         f"{net_margin:.2f}%"
+#     )
+
+# st.divider()
+
+# # ==================================================
+# # ADDITIONAL KPIs
+# # ==================================================
+
+# c1, c2, c3 = st.columns(3)
+
+# with c1:
+
+#     st.metric(
+#         "Overhead Expenses",
+#         f"LKR {abs(overhead):,.0f}"
+#     )
+
+# with c2:
+
+#     st.metric(
+#         "Tax",
+#         f"LKR {abs(tax):,.0f}"
+#     )
+
+# with c3:
+
+#     st.metric(
+#         "Net Profit",
+#         f"LKR {net_profit:,.0f}"
+#     )
+
+# # ==================================================
+# # WATERFALL
+# # ==================================================
+
+# st.subheader(
+#     "Profitability Waterfall"
+# )
+
+# waterfall_fig = profitability_waterfall(
+
+#     revenue,
+
+#     abs(cost_of_sales),
+
+#     gross_profit,
+
+#     abs(overhead),
+
+#     net_profit
+
+# )
+
+# st.plotly_chart(
+#     waterfall_fig,
+#     use_container_width=True
+# )
+
+# # ==================================================
+# # PROFITABILITY BREAKDOWN
+# # ==================================================
+
+# st.subheader(
+#     "Profitability Breakdown"
+# )
+
+# breakdown_df = pd.DataFrame({
+
+#     "Metric": [
+
+#         "Revenue",
+
+#         "Cost Of Sales",
+
+#         "Gross Profit",
+
+#         "Overhead Expenses",
+
+#         "Tax",
+
+#         "Net Profit"
+
+#     ],
+
+#     "YTD Actual": [
+
+#         revenue,
+
+#         cost_of_sales,
+
+#         gross_profit,
+
+#         overhead,
+
+#         tax,
+
+#         net_profit
+
+#     ]
+
+# })
+
+# st.dataframe(
+#     breakdown_df,
+#     use_container_width=True,
+#     hide_index=True
+# )
+
+# # ==================================================
+# # HEALTH SCORE
+# # ==================================================
+
+# health_score = min(
+
+#     100,
+
+#     (
+
+#         gross_margin * 2
+
+#         +
+
+#         net_margin * 3
+
+#     )
+
+# )
+
+# st.subheader(
+#     "Profitability Health"
+# )
+
+# st.plotly_chart(
+
+#     financial_health_gauge(
+#         health_score
+#     ),
+
+#     use_container_width=True
+
+# )
+
+# # ==================================================
+# # MANAGEMENT COMMENTARY
+# # ==================================================
+
+# st.subheader(
+#     "Management Commentary"
+# )
+
+# if gross_margin > 25:
+
+#     st.success(
+#         "Gross margin is performing strongly."
+#     )
+
+# elif gross_margin > 15:
+
+#     st.warning(
+#         "Gross margin is stable but should be monitored."
+#     )
+
+# else:
+
+#     st.error(
+#         "Gross margin is below expected levels."
+#     )
+
+# if net_profit > 0:
+
+#     st.success(
+#         f"""
+# Business generated a net profit of
+# LKR {net_profit:,.0f}
+# """
+#     )
+
+# else:
+
+#     st.error(
+#         f"""
+# Business generated a net loss of
+# LKR {abs(net_profit):,.0f}
+# """
+#     )
+
+# # ==================================================
+# # SOURCE VALUES
+# # ==================================================
+
+# with st.expander(
+#     "View KPI Source Values"
+# ):
+
+#     st.dataframe(
+#         kpi_df,
+#         use_container_width=True
+#     )
+
 import streamlit as st
+import pandas as pd
 
 from utils.styles import load_styles
+
 from utils.visuals import (
     profitability_waterfall,
     financial_health_gauge
 )
 
-from utils.calculations import (
-    gross_margin,
-    net_margin
-)
-
 load_styles()
+
+# ==================================================
+# PAGE TITLE
+# ==================================================
 
 st.title("📈 Profitability Analysis")
 
-# ==========================================
+# ==================================================
 # VALIDATION
-# ==========================================
+# ==================================================
 
-if "pl_df" not in st.session_state:
+if (
+    "kpi_df" not in st.session_state
+    or st.session_state["kpi_df"] is None
+):
 
-    st.warning("Please upload a financial file first.")
+    st.warning(
+        "Please upload a financial file first."
+    )
+
     st.stop()
 
-df = st.session_state["pl_df"]
+kpi_df = st.session_state["kpi_df"]
 
-# ==========================================
-# HELPER
-# ==========================================
+# ==================================================
+# HELPER FUNCTIONS
+# ==================================================
 
-def total(category):
+def get_actual(category):
 
-    data = df[
-        df["Category"] == category
+    row = kpi_df[
+        kpi_df["Category"] == category
     ]
 
-    if len(data) == 0:
+    if row.empty:
         return 0
 
-    return data["Actual"].sum()
+    return float(
+        row.iloc[0]["Actual"]
+    )
 
 
-# ==========================================
-# FINANCIALS
-# ==========================================
+def get_budget(category):
 
-revenue = total("Revenue")
+    row = kpi_df[
+        kpi_df["Category"] == category
+    ]
 
-cost_of_sales = total("Cost Of Sales")
+    if row.empty:
+        return 0
 
-gross_profit = total("Gross Profit")
+    return float(
+        row.iloc[0]["Budget"]
+    )
 
-opex = total("Opex")
+# ==================================================
+# YTD VALUES FROM EXCEL
+# ==================================================
 
-tax = total("Tax")
-
-bank_charges = total("Bank Charges")
-
-net_profit = (
-
-    gross_profit
-    - opex
-    - tax
-    - bank_charges
-
+revenue = get_actual(
+    "Revenue"
 )
 
-# ==========================================
-# RATIOS
-# ==========================================
-
-gross_margin_pct = gross_margin(
-    gross_profit,
-    revenue
+cost_of_sales = get_actual(
+    "Cost Of Sales"
 )
 
-net_margin_pct = net_margin(
-    net_profit,
-    revenue
+gross_profit = get_actual(
+    "Gross Profit"
 )
 
-# ==========================================
-# KPI CARDS
-# ==========================================
+overhead = get_actual(
+    "Overhead"
+)
+
+tax = get_actual(
+    "Tax"
+)
+
+net_profit = get_actual(
+    "Net Profit"
+)
+
+# ==================================================
+# CALCULATED RATIOS
+# ==================================================
+
+gross_margin = 0
+
+if revenue != 0:
+
+    gross_margin = (
+        gross_profit
+        /
+        revenue
+    ) * 100
+
+net_margin = 0
+
+if revenue != 0:
+
+    net_margin = (
+        net_profit
+        /
+        revenue
+    ) * 100
+
+expense_ratio = 0
+
+if revenue != 0:
+
+    expense_ratio = (
+        abs(overhead)
+        /
+        revenue
+    ) * 100
+
+# ==================================================
+# TOP KPI CARDS
+# ==================================================
 
 c1, c2, c3, c4 = st.columns(4)
 
 with c1:
+
     st.metric(
         "Revenue",
         f"LKR {revenue:,.0f}"
     )
 
 with c2:
+
     st.metric(
         "Gross Profit",
         f"LKR {gross_profit:,.0f}"
     )
 
 with c3:
+
     st.metric(
         "Gross Margin %",
-        f"{gross_margin_pct:.2f}%"
+        f"{gross_margin:.2f}%"
     )
 
 with c4:
+
     st.metric(
         "Net Margin %",
-        f"{net_margin_pct:.2f}%"
+        f"{net_margin:.2f}%"
     )
 
 st.divider()
 
-# ==========================================
-# WATERFALL
-# ==========================================
+# ==================================================
+# SECOND ROW KPIs
+# ==================================================
+
+c1, c2, c3 = st.columns(3)
+
+with c1:
+
+    st.metric(
+        "Overhead Expenses",
+        f"LKR {abs(overhead):,.0f}"
+    )
+
+with c2:
+
+    st.metric(
+        "Tax",
+        f"LKR {abs(tax):,.0f}"
+    )
+
+with c3:
+
+    st.metric(
+        "Net Profit",
+        f"LKR {net_profit:,.0f}"
+    )
+
+# ==================================================
+# WATERFALL CHART
+# ==================================================
 
 st.subheader(
     "Profitability Waterfall"
 )
 
 waterfall_fig = profitability_waterfall(
+
     revenue,
-    cost_of_sales,
+
+    abs(cost_of_sales),
+
     gross_profit,
-    opex,
+
+    abs(overhead),
+
     net_profit
+
 )
 
 st.plotly_chart(
@@ -136,51 +565,74 @@ st.plotly_chart(
     use_container_width=True
 )
 
-# ==========================================
-# PROFITABILITY BREAKDOWN
-# ==========================================
+# ==================================================
+# BREAKDOWN TABLE
+# ==================================================
 
 st.subheader(
     "Profitability Breakdown"
 )
 
-breakdown_df = {
+breakdown_df = pd.DataFrame({
+
     "Metric": [
+
         "Revenue",
+
         "Cost Of Sales",
+
         "Gross Profit",
-        "Operating Expenses",
-        "Bank Charges",
+
+        "Overhead Expenses",
+
         "Tax",
+
         "Net Profit"
+
     ],
-    "Amount": [
+
+    "YTD Actual": [
+
         revenue,
+
         cost_of_sales,
+
         gross_profit,
-        opex,
-        bank_charges,
+
+        overhead,
+
         tax,
+
         net_profit
+
     ]
-}
+
+})
 
 st.dataframe(
     breakdown_df,
-    use_container_width=True
+    use_container_width=True,
+    hide_index=True
 )
 
-# ==========================================
-# HEALTH INDICATOR
-# ==========================================
+# ==================================================
+# HEALTH SCORE
+# ==================================================
 
-health_score = max(
-    0,
-    min(
-        100,
-        (gross_margin_pct * 0.6)
-        + ((100 - abs(net_margin_pct)) * 0.4)
+health_score = min(
+
+    100,
+
+    (
+
+        gross_margin * 2
+
+        +
+
+        net_margin * 3
+
     )
+
 )
 
 st.subheader(
@@ -188,46 +640,92 @@ st.subheader(
 )
 
 st.plotly_chart(
+
     financial_health_gauge(
         health_score
     ),
+
     use_container_width=True
+
 )
 
-# ==========================================
+# ==================================================
 # COMMENTARY
-# ==========================================
+# ==================================================
 
 st.subheader(
     "Management Commentary"
 )
 
-if gross_margin_pct > 30:
+if gross_margin > 25:
 
     st.success(
-        "Gross profit margin is healthy and indicates strong profitability."
+        "Gross margin is performing strongly."
     )
 
-elif gross_margin_pct > 15:
+elif gross_margin > 15:
 
     st.warning(
-        "Gross margin is moderate. Monitor cost of sales closely."
+        "Gross margin is stable but should be monitored."
     )
 
 else:
 
     st.error(
-        "Gross margin is low. Immediate margin improvement initiatives are recommended."
+        "Gross margin is below expected levels."
     )
 
 if net_profit > 0:
 
     st.success(
-        f"Business generated a net profit of LKR {net_profit:,.0f}."
+        f"""
+Business generated a net profit of
+LKR {net_profit:,.0f}
+"""
     )
 
 else:
 
     st.error(
-        f"Business generated a net loss of LKR {abs(net_profit):,.0f}."
+        f"""
+Business generated a net loss of
+LKR {abs(net_profit):,.0f}
+"""
+    )
+
+# ==================================================
+# ADDITIONAL INSIGHTS
+# ==================================================
+
+st.subheader(
+    "Profitability Indicators"
+)
+
+c1, c2 = st.columns(2)
+
+with c1:
+
+    st.metric(
+        "Expense Ratio %",
+        f"{expense_ratio:.2f}%"
+    )
+
+with c2:
+
+    st.metric(
+        "Net Margin %",
+        f"{net_margin:.2f}%"
+    )
+
+# ==================================================
+# SOURCE VALUES
+# ==================================================
+
+with st.expander(
+    "View KPI Source Values"
+):
+
+    st.dataframe(
+        kpi_df,
+        use_container_width=True
     )

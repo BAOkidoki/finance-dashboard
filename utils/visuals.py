@@ -79,42 +79,124 @@ def financial_health_gauge(score):
 # WATERFALL
 # ==================================================
 
+# def profitability_waterfall(
+#         revenue,
+#         cost_of_sales,
+#         gross_profit,
+#         expenses,
+#         net_profit):
+
+#     fig = go.Figure(
+#         go.Waterfall(
+#             measure=[
+#                 "absolute",
+#                 "relative",
+#                 "total",
+#                 "relative",
+#                 "total"
+#             ],
+#             x=[
+#                 "Revenue",
+#                 "Cost Of Sales",
+#                 "Gross Profit",
+#                 "Expenses",
+#                 "Net Profit"
+#             ],
+#             y=[
+#                 revenue,
+#                 -cost_of_sales,
+#                 gross_profit,
+#                 -expenses,
+#                 net_profit
+#             ]
+#         )
+#     )
+
+#     fig.update_layout(
+#         title="Profitability Flow",
+#         height=550
+#     )
+
+#     return fig
+
+# ==================================================
+# WATERFALL
+# ==================================================
+
 def profitability_waterfall(
-        revenue,
-        cost_of_sales,
-        gross_profit,
-        expenses,
-        net_profit):
+    revenue,
+    cost_of_sales,
+    gross_profit,
+    overhead,
+    net_profit
+):
 
     fig = go.Figure(
+
         go.Waterfall(
+
             measure=[
-                "absolute",
-                "relative",
-                "total",
-                "relative",
-                "total"
+
+                "absolute",    # Revenue
+
+                "relative",    # Cost Of Sales
+
+                "total",       # Gross Profit
+
+                "relative",    # Overhead
+
+                "absolute"     # Net Profit from Excel
+
             ],
+
             x=[
+
                 "Revenue",
+
                 "Cost Of Sales",
+
                 "Gross Profit",
-                "Expenses",
+
+                "Overhead",
+
                 "Net Profit"
+
             ],
+
             y=[
+
                 revenue,
-                -cost_of_sales,
+
+                -abs(cost_of_sales),
+
                 gross_profit,
-                -expenses,
+
+                -abs(overhead),
+
                 net_profit
-            ]
+
+            ],
+
+            connector={
+                "line": {
+                    "color": "gray"
+                }
+            }
+
         )
+
     )
 
     fig.update_layout(
-        title="Profitability Flow",
-        height=550
+
+        title="Profitability Waterfall",
+
+        height=650,
+
+        showlegend=False,
+
+        waterfallgap=0.25
+
     )
 
     return fig

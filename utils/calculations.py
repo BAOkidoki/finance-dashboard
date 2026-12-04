@@ -1,6 +1,3 @@
-
-
-import numpy as np
 import pandas as pd
 
 
@@ -23,7 +20,7 @@ def safe_divide(numerator, denominator):
 
 
 # =====================================================
-# BUDGET VARIANCE %
+# BASIC RATIOS
 # =====================================================
 
 def variance(actual, budget):
@@ -37,13 +34,10 @@ def variance(actual, budget):
     )
 
 
-# =====================================================
-# GROSS MARGIN %
-# =====================================================
-
 def gross_margin(
-        gross_profit,
-        revenue):
+    gross_profit,
+    revenue
+):
 
     return (
         safe_divide(
@@ -54,13 +48,10 @@ def gross_margin(
     )
 
 
-# =====================================================
-# NET MARGIN %
-# =====================================================
-
 def net_margin(
-        net_profit,
-        revenue):
+    net_profit,
+    revenue
+):
 
     return (
         safe_divide(
@@ -71,13 +62,10 @@ def net_margin(
     )
 
 
-# =====================================================
-# EXPENSE RATIO %
-# =====================================================
-
 def expense_ratio(
-        expense,
-        revenue):
+    expense,
+    revenue
+):
 
     return (
         safe_divide(
@@ -88,13 +76,10 @@ def expense_ratio(
     )
 
 
-# =====================================================
-# BUDGET ACHIEVEMENT %
-# =====================================================
-
 def achievement(
-        actual,
-        budget):
+    actual,
+    budget
+):
 
     return (
         safe_divide(
@@ -106,57 +91,40 @@ def achievement(
 
 
 # =====================================================
-# COST OF SALES %
-# =====================================================
-
-def cost_ratio(
-        cost_of_sales,
-        revenue):
-
-    return (
-        safe_divide(
-            cost_of_sales,
-            revenue
-        )
-        * 100
-    )
-
-
-# =====================================================
-# OPERATING MARGIN %
-# =====================================================
-
-def operating_margin(
-        operating_profit,
-        revenue):
-
-    return (
-        safe_divide(
-            operating_profit,
-            revenue
-        )
-        * 100
-    )
-
-
-# =====================================================
-# HEALTH SCORE
+# FINANCIAL HEALTH SCORE
 # =====================================================
 
 def financial_health_score(
-        revenue_achievement,
-        gross_margin_pct,
-        expense_ratio_pct):
+
+    revenue_achievement,
+
+    gross_margin_pct,
+
+    net_margin_pct,
+
+    expense_ratio_pct
+
+):
 
     score = (
+
         revenue_achievement * 0.40
+
         +
-        gross_margin_pct * 0.40
+
+        gross_margin_pct * 0.30
+
         +
+
+        net_margin_pct * 0.20
+
+        +
+
         max(
             0,
             100 - expense_ratio_pct
-        ) * 0.20
+        ) * 0.10
+
     )
 
     return round(
@@ -166,105 +134,159 @@ def financial_health_score(
 
 
 # =====================================================
-# GET CATEGORY VALUE
+# KPI LOOKUP
 # =====================================================
 
-def category_actual(
-        df,
-        category):
+def get_actual(
+    kpi_df,
+    category
+):
 
-    data = df.loc[
-        df["Category"] == category,
-        "Actual"
+    row = kpi_df[
+        kpi_df["Category"] == category
     ]
 
-    if len(data) == 0:
+    if row.empty:
         return 0
 
-    return data.sum()
+    return float(
+        row.iloc[0]["Actual"]
+    )
 
 
-def category_budget(
-        df,
-        category):
+def get_budget(
+    kpi_df,
+    category
+):
 
-    data = df.loc[
-        df["Category"] == category,
-        "Budget"
+    row = kpi_df[
+        kpi_df["Category"] == category
     ]
 
-    if len(data) == 0:
+    if row.empty:
         return 0
 
-    return data.sum()
+    return float(
+        row.iloc[0]["Budget"]
+    )
 
 
 # =====================================================
 # KPI PACKAGE
 # =====================================================
 
-def calculate_financial_kpis(df):
+def calculate_financial_kpis(
+    kpi_df
+):
 
-    revenue = category_actual(
-        df,
+    revenue = get_actual(
+        kpi_df,
         "Revenue"
     )
 
-    revenue_budget = category_budget(
-        df,
+    revenue_budget = get_budget(
+        kpi_df,
         "Revenue"
     )
 
-    gross_profit = category_actual(
-        df,
+    gross_profit = get_actual(
+        kpi_df,
         "Gross Profit"
     )
 
-    cost_of_sales = category_actual(
-        df,
+    cost_of_sales = get_actual(
+        kpi_df,
         "Cost Of Sales"
     )
 
-    opex = category_actual(
-        df,
-        "Opex"
+    overhead = get_actual(
+        kpi_df,
+        "Overhead"
     )
 
-    net_profit = (
-        gross_profit
-        - opex
+    tax = get_actual(
+        kpi_df,
+        "Tax"
+    )
+
+    net_profit = get_actual(
+        kpi_df,
+        "Net Profit"
     )
 
     revenue_achievement = achievement(
+
         revenue,
+
         revenue_budget
+
     )
 
     gross_margin_pct = gross_margin(
+
         gross_profit,
+
         revenue
+
+    )
+
+    net_margin_pct = net_margin(
+
+        net_profit,
+
+        revenue
+
     )
 
     expense_ratio_pct = expense_ratio(
-        opex,
+
+        abs(overhead),
+
         revenue
+
     )
 
     health_score = financial_health_score(
+
         revenue_achievement,
+
         gross_margin_pct,
+
+        net_margin_pct,
+
         expense_ratio_pct
+
     )
 
     return {
+
         "revenue": revenue,
+
         "revenue_budget": revenue_budget,
+
         "gross_profit": gross_profit,
+
         "cost_of_sales": cost_of_sales,
-        "opex": opex,
+
+        "overhead": overhead,
+
+        "tax": tax,
+
         "net_profit": net_profit,
-        "revenue_achievement": revenue_achievement,
-        "gross_margin": gross_margin_pct,
-        "expense_ratio": expense_ratio_pct,
-        "health_score": health_score
+
+        "revenue_achievement":
+            revenue_achievement,
+
+        "gross_margin":
+            gross_margin_pct,
+
+        "net_margin":
+            net_margin_pct,
+
+        "expense_ratio":
+            expense_ratio_pct,
+
+        "health_score":
+            health_score
+
     }
