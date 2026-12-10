@@ -284,30 +284,71 @@ def monthly_trend_chart(
 
 def expense_pie_chart(df):
 
-    exclude = [
-        "Revenue",
-        "Cost Of Sales",
-        "Gross Profit"
+    expense_categories = [
+        "Personnel",
+        "Professional",
+        "Communication",
+        "HR",
+        "General",
+        "Bad Debt",
+        "Opex"
     ]
 
     plot_df = df[
-        ~df["Category"].isin(exclude)
+        df["Category"].isin(expense_categories)
+    ].copy()
+
+    # Aggregate selected expense categories
+    plot_df = (
+        plot_df.groupby("Category", as_index=False)
+        ["Actual"].sum()
+    )
+
+    # Convert negative expense values to positive
+    # magnitudes for visualization only
+    plot_df["Expense Amount"] = plot_df["Actual"].abs()
+
+    # Remove zero-value categories
+    plot_df = plot_df[
+        plot_df["Expense Amount"] > 0
     ]
+
+    if plot_df.empty:
+        return None
 
     fig = px.pie(
         plot_df,
         names="Category",
-        values="Actual",
-        hole=0.45
+        values="Expense Amount",
+        hole=0.45,
+        color_discrete_sequence=px.colors.qualitative.Set2
+    )
+
+    fig.update_traces(
+        textposition="inside",
+        textinfo="percent+label",
+        hovertemplate=(
+            "<b>%{label}</b><br>"
+            "Expense: LKR %{value:,.0f}<br>"
+            "Contribution: %{percent}"
+            "<extra></extra>"
+        )
     )
 
     fig.update_layout(
         title="Expense Composition",
-        height=600
+        height=550,
+        showlegend=True,
+        legend_title="Expense Categories",
+        margin=dict(
+            l=20,
+            r=20,
+            t=60,
+            b=20
+        )
     )
 
     return fig
-
 
 # ==================================================
 # PARETO

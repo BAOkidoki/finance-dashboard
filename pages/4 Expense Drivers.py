@@ -1,31 +1,664 @@
+# import streamlit as st
+# import pandas as pd
+# import numpy as np
 
+# import plotly.express as px
+# import plotly.graph_objects as go
+
+# from utils.styles import load_styles
+
+
+# # =====================================================
+# # PAGE SETUP
+# # =====================================================
+
+# load_styles()
+
+# st.title("💸 Expense Drivers")
+
+# st.caption(
+#     "YTD Expense Performance and Annual Budget Utilization"
+# )
+
+
+# # =====================================================
+# # VALIDATION
+# # =====================================================
+
+# if (
+#     "kpi_df" not in st.session_state
+#     or st.session_state["kpi_df"] is None
+# ):
+#     st.warning("Please upload a financial file first.")
+#     st.stop()
+
+
+# df = st.session_state["kpi_df"].copy()
+
+
+# required_columns = [
+#     "Category",
+#     "Annual Budget",
+#     "Budget",
+#     "Actual"
+# ]
+
+# missing_columns = [
+#     col for col in required_columns
+#     if col not in df.columns
+# ]
+
+# if missing_columns:
+#     st.error(
+#         "Missing columns: "
+#         + ", ".join(missing_columns)
+#         + ". Update loader.py first."
+#     )
+#     st.stop()
+
+
+# # =====================================================
+# # EXPENSE CATEGORIES
+# # =====================================================
+
+# expense_categories = [
+#     "Personnel",
+#     "Professional",
+#     "HR",
+#     "Communication",
+#     "General",
+#     "Bad Debt",
+#     "Opex",
+#     "Bank Charges"
+# ]
+
+# expense_df = df[
+#     df["Category"].isin(expense_categories)
+# ].copy()
+
+# if expense_df.empty:
+#     st.warning(
+#         "No expense categories were found in the uploaded file."
+#     )
+#     st.stop()
+
+
+# # =====================================================
+# # PREPARE FINANCIAL VALUES
+# # =====================================================
+
+# # Expenses in the workbook are generally negative.
+# # Convert to positive magnitudes for cost analysis.
+# # Original source values remain unchanged.
+
+# expense_df["Annual Budget Amount"] = (
+#     expense_df["Annual Budget"].abs()
+# )
+
+# expense_df["YTD Budget Amount"] = (
+#     expense_df["Budget"].abs()
+# )
+
+# expense_df["YTD Actual Amount"] = (
+#     expense_df["Actual"].abs()
+# )
+
+
+# # =====================================================
+# # CALCULATED MEASURES
+# # =====================================================
+
+# expense_df["YTD Variance"] = (
+#     expense_df["YTD Actual Amount"]
+#     - expense_df["YTD Budget Amount"]
+# )
+
+# expense_df["YTD Variance %"] = np.where(
+#     expense_df["YTD Budget Amount"] > 0,
+#     (
+#         expense_df["YTD Variance"]
+#         / expense_df["YTD Budget Amount"]
+#     ) * 100,
+#     np.nan
+# )
+
+# expense_df["Annual Budget Utilization %"] = np.where(
+#     expense_df["Annual Budget Amount"] > 0,
+#     (
+#         expense_df["YTD Actual Amount"]
+#         / expense_df["Annual Budget Amount"]
+#     ) * 100,
+#     np.nan
+# )
+
+# expense_df["YTD Budget Utilization %"] = np.where(
+#     expense_df["YTD Budget Amount"] > 0,
+#     (
+#         expense_df["YTD Actual Amount"]
+#         / expense_df["YTD Budget Amount"]
+#     ) * 100,
+#     np.nan
+# )
+
+# expense_df["Annual Budget Remaining"] = (
+#     expense_df["Annual Budget Amount"]
+#     - expense_df["YTD Actual Amount"]
+# )
+
+
+# # =====================================================
+# # TOTAL VALUES
+# # =====================================================
+
+# total_annual_budget = (
+#     expense_df["Annual Budget Amount"].sum()
+# )
+
+# total_ytd_budget = (
+#     expense_df["YTD Budget Amount"].sum()
+# )
+
+# total_ytd_actual = (
+#     expense_df["YTD Actual Amount"].sum()
+# )
+
+# total_ytd_variance = (
+#     total_ytd_actual - total_ytd_budget
+# )
+
+# annual_utilization = (
+#     total_ytd_actual / total_annual_budget * 100
+#     if total_annual_budget > 0
+#     else np.nan
+# )
+
+# ytd_utilization = (
+#     total_ytd_actual / total_ytd_budget * 100
+#     if total_ytd_budget > 0
+#     else np.nan
+# )
+
+
+# def format_money(value):
+#     return f"LKR {value:,.0f}"
+
+
+# def format_pct(value):
+#     if pd.isna(value):
+#         return "N/A"
+#     return f"{value:.2f}%"
+
+
+# # =====================================================
+# # KPI CARDS
+# # =====================================================
+
+# st.subheader("Expense Performance Overview")
+
+# c1, c2, c3, c4 = st.columns(4)
+
+# with c1:
+#     st.metric(
+#         "Annual Expense Budget",
+#         format_money(total_annual_budget)
+#     )
+
+# with c2:
+#     st.metric(
+#         "YTD Expense Budget",
+#         format_money(total_ytd_budget)
+#     )
+
+# with c3:
+#     st.metric(
+#         "YTD Actual Expense",
+#         format_money(total_ytd_actual)
+#     )
+
+# with c4:
+#     st.metric(
+#         "YTD Budget Variance",
+#         format_money(total_ytd_variance),
+#         delta=(
+#             f"{total_ytd_variance:,.0f}"
+#         ),
+#         delta_color="inverse"
+#     )
+
+
+# # =====================================================
+# # UTILIZATION KPIS
+# # =====================================================
+
+# st.divider()
+
+# st.subheader("Budget Utilization")
+
+# c1, c2, c3 = st.columns(3)
+
+# with c1:
+#     st.metric(
+#         "Annual Budget Utilization",
+#         format_pct(annual_utilization)
+#     )
+
+# with c2:
+#     st.metric(
+#         "YTD Budget Utilization",
+#         format_pct(ytd_utilization)
+#     )
+
+# with c3:
+#     st.metric(
+#         "Annual Budget Remaining",
+#         format_money(
+#             total_annual_budget - total_ytd_actual
+#         )
+#     )
+
+
+# # =====================================================
+# # ANNUAL BUDGET UTILIZATION CHART
+# # =====================================================
+
+# st.divider()
+
+# st.subheader(
+#     "Annual Budget Utilization by Expense Category"
+# )
+
+# plot_df = expense_df.sort_values(
+#     "Annual Budget Utilization %",
+#     ascending=True
+# ).copy()
+
+# plot_df["Utilization Label"] = (
+#     plot_df["Annual Budget Utilization %"]
+#     .apply(format_pct)
+# )
+
+# fig = px.bar(
+#     plot_df,
+#     x="Annual Budget Utilization %",
+#     y="Category",
+#     orientation="h",
+#     text="Utilization Label",
+#     color="Annual Budget Utilization %",
+#     color_continuous_scale=[
+#         "#22c55e",
+#         "#f59e0b",
+#         "#ef4444"
+#     ],
+#     custom_data=[
+#         "Annual Budget Amount",
+#         "YTD Actual Amount"
+#     ]
+# )
+
+# fig.update_traces(
+#     textposition="outside",
+#     hovertemplate=(
+#         "<b>%{y}</b><br>"
+#         "Utilization: %{x:.2f}%<br>"
+#         "Annual Budget: LKR %{customdata[0]:,.0f}<br>"
+#         "YTD Actual: LKR %{customdata[1]:,.0f}"
+#         "<extra></extra>"
+#     )
+# )
+
+# fig.add_vline(
+#     x=100,
+#     line_dash="dash",
+#     line_color="red",
+#     annotation_text="100% Annual Budget"
+# )
+
+# fig.update_layout(
+#     height=550,
+#     xaxis_title="Annual Budget Utilization (%)",
+#     yaxis_title="Expense Category",
+#     coloraxis_showscale=False
+# )
+
+# st.plotly_chart(
+#     fig,
+#     use_container_width=True
+# )
+
+
+# # =====================================================
+# # EXPENSE COMPOSITION
+# # =====================================================
+
+# st.divider()
+
+# st.subheader("YTD Expense Composition")
+
+# composition_df = expense_df[
+#     expense_df["YTD Actual Amount"] > 0
+# ].copy()
+
+# if not composition_df.empty:
+
+#     pie_fig = px.pie(
+#         composition_df,
+#         names="Category",
+#         values="YTD Actual Amount",
+#         hole=0.45
+#     )
+
+#     pie_fig.update_traces(
+#         textinfo="label+percent",
+#         hovertemplate=(
+#             "<b>%{label}</b><br>"
+#             "YTD Actual: LKR %{value:,.0f}<br>"
+#             "Share: %{percent}"
+#             "<extra></extra>"
+#         )
+#     )
+
+#     pie_fig.update_layout(
+#         height=550,
+#         title="Expense Contribution"
+#     )
+
+#     st.plotly_chart(
+#         pie_fig,
+#         use_container_width=True
+#     )
+
+# else:
+#     st.info("No positive expense amounts to display.")
+
+
+# # =====================================================
+# # EXPENSE RANKING
+# # =====================================================
+
+# st.divider()
+
+# st.subheader("Largest Expense Categories")
+
+# ranking_df = expense_df.sort_values(
+#     "YTD Actual Amount",
+#     ascending=True
+# )
+
+# ranking_fig = px.bar(
+#     ranking_df,
+#     x="YTD Actual Amount",
+#     y="Category",
+#     orientation="h",
+#     text="YTD Actual Amount",
+#     color_discrete_sequence=["#2563eb"]
+# )
+
+# ranking_fig.update_traces(
+#     texttemplate="LKR %{text:,.0f}",
+#     textposition="outside"
+# )
+
+# ranking_fig.update_layout(
+#     height=550,
+#     xaxis_title="YTD Actual Expense (LKR)",
+#     yaxis_title=""
+# )
+
+# st.plotly_chart(
+#     ranking_fig,
+#     use_container_width=True
+# )
+
+
+# # =====================================================
+# # PARETO ANALYSIS
+# # =====================================================
+
+# st.divider()
+
+# st.subheader("Expense Pareto Analysis")
+
+# pareto_df = expense_df.sort_values(
+#     "YTD Actual Amount",
+#     ascending=False
+# ).copy()
+
+# pareto_df["Cumulative Expense"] = (
+#     pareto_df["YTD Actual Amount"].cumsum()
+# )
+
+# pareto_df["Cumulative %"] = (
+#     pareto_df["Cumulative Expense"]
+#     / total_ytd_actual * 100
+#     if total_ytd_actual > 0
+#     else 0
+# )
+
+# pareto_fig = go.Figure()
+
+# pareto_fig.add_trace(
+#     go.Bar(
+#         x=pareto_df["Category"],
+#         y=pareto_df["YTD Actual Amount"],
+#         name="YTD Expense",
+#         marker_color="#2563eb"
+#     )
+# )
+
+# pareto_fig.add_trace(
+#     go.Scatter(
+#         x=pareto_df["Category"],
+#         y=pareto_df["Cumulative %"],
+#         mode="lines+markers",
+#         name="Cumulative %",
+#         yaxis="y2",
+#         line=dict(color="#ef4444", width=3)
+#     )
+# )
+
+# pareto_fig.update_layout(
+#     height=550,
+#     yaxis=dict(
+#         title="Expense Amount (LKR)"
+#     ),
+#     yaxis2=dict(
+#         title="Cumulative %",
+#         overlaying="y",
+#         side="right",
+#         range=[0, 100]
+#     ),
+#     legend=dict(
+#         orientation="h",
+#         y=1.12
+#     )
+# )
+
+# st.plotly_chart(
+#     pareto_fig,
+#     use_container_width=True
+# )
+
+
+# # =====================================================
+# # EXPENSE BREAKDOWN TABLE
+# # =====================================================
+
+# st.divider()
+
+# st.subheader("Detailed Expense Breakdown")
+
+# display_columns = [
+#     "Category",
+#     "Annual Budget Amount",
+#     "YTD Budget Amount",
+#     "YTD Actual Amount",
+#     "YTD Variance",
+#     "YTD Variance %",
+#     "Annual Budget Utilization %",
+#     "YTD Budget Utilization %",
+#     "Annual Budget Remaining"
+# ]
+
+# st.dataframe(
+#     df[display_columns].sort_values(
+#         "YTD Actual Amount",
+#         ascending=False
+#     ),
+#     use_container_width=True,
+#     hide_index=True,
+#     column_config={
+#         "Annual Budget Utilization %":
+#             st.column_config.ProgressColumn(
+#                 "Annual Budget Used (%)",
+#                 min_value=0,
+#                 max_value=100,
+#                 format="%.1f%%"
+#             ),
+#         "YTD Budget Utilization %":
+#             st.column_config.NumberColumn(
+#                 "YTD Budget Used (%)",
+#                 format="%.2f%%"
+#             )
+#     }
+# )
+
+
+# # =====================================================
+# # MANAGEMENT INSIGHTS
+# # =====================================================
+
+# st.divider()
+
+# st.subheader("Management Insights")
+
+# largest = expense_df.loc[
+#     expense_df["YTD Actual Amount"].idxmax()
+# ]
+
+# st.info(
+#     f"""
+# **Largest Expense Category: {largest['Category']}**
+
+# YTD Actual: {format_money(largest['YTD Actual Amount'])}
+
+# Annual Budget: {format_money(largest['Annual Budget Amount'])}
+
+# Annual Budget Utilization:
+# {format_pct(largest['Annual Budget Utilization %'])}
+# """
+# )
+
+# overspent = expense_df[
+#     expense_df["YTD Variance"] > 0
+# ].sort_values(
+#     "YTD Variance",
+#     ascending=False
+# )
+
+# if not overspent.empty:
+
+#     worst = overspent.iloc[0]
+
+#     st.warning(
+#         f"""
+# **Highest YTD Budget Overspend: {worst['Category']}**
+
+# YTD Budget: {format_money(worst['YTD Budget Amount'])}
+
+# YTD Actual: {format_money(worst['YTD Actual Amount'])}
+
+# Overspend: {format_money(worst['YTD Variance'])}
+
+# Recommendation:
+# Review the reasons for this expense exceeding its YTD budget.
+# """
+#     )
+
+# else:
+#     st.success(
+#         "No YTD budget overspend detected in the selected categories."
+#     )
+
+
+# # =====================================================
+# # SOURCE DATA
+# # =====================================================
+
+# with st.expander("View Original Excel Expense Values"):
+
+#     st.dataframe(
+#         expense_df[
+#             [
+#                 "Category",
+#                 "Annual Budget",
+#                 "Budget",
+#                 "Actual"
+#             ]
+#         ],
+#         use_container_width=True,
+#         hide_index=True
+#     )
 
 import streamlit as st
 import pandas as pd
+import numpy as np
+
+import plotly.express as px
+import plotly.graph_objects as go
 
 from utils.styles import load_styles
-from utils.visuals import (
-    expense_pie_chart,
-    pareto_chart,
-    ranking_chart
-)
+
+
+# =====================================================
+# PAGE SETUP
+# =====================================================
 
 load_styles()
 
 st.title("💸 Expense Drivers")
 
+st.caption(
+    "YTD Expense Performance and Annual Budget Utilization"
+)
+
+
 # =====================================================
 # VALIDATION
 # =====================================================
 
-if "pl_df" not in st.session_state:
-
+if (
+    "kpi_df" not in st.session_state
+    or st.session_state["kpi_df"] is None
+):
     st.warning(
         "Please upload a financial file first."
     )
     st.stop()
 
-df = st.session_state["pl_df"]
+
+df = st.session_state["kpi_df"].copy()
+
+
+required_columns = [
+    "Category",
+    "Annual Budget",
+    "Budget",
+    "Actual"
+]
+
+missing_columns = [
+    col for col in required_columns
+    if col not in df.columns
+]
+
+if missing_columns:
+    st.error(
+        "Missing columns: "
+        + ", ".join(missing_columns)
+        + ". Please update loader.py and re-upload the Excel file."
+    )
+    st.stop()
+
 
 # =====================================================
 # EXPENSE CATEGORIES
@@ -38,91 +671,482 @@ expense_categories = [
     "Communication",
     "General",
     "Bad Debt",
-    "Bank Charges",
-    "Tax"
+    "Opex",
+    "Bank Charges"
 ]
 
-expense_df = (
 
-    df[df["Category"].isin(expense_categories)]
-      .groupby("Category")
-      .agg({
-          "Actual": "sum",
-          "Budget": "sum",
-          "Variance": "sum"
-      })
-      .reset_index()
+expense_df = df[
+    df["Category"].isin(expense_categories)
+].copy()
 
+
+if expense_df.empty:
+    st.warning(
+        "No expense categories were found in the uploaded file."
+    )
+    st.stop()
+
+
+# =====================================================
+# PREPARE FINANCIAL VALUES
+# =====================================================
+
+# Preserve the original signed Excel values.
+# Use positive magnitudes for expense visualization.
+
+expense_df["Annual Budget Amount"] = (
+    expense_df["Annual Budget"].abs()
 )
+
+expense_df["YTD Budget Amount"] = (
+    expense_df["Budget"].abs()
+)
+
+expense_df["YTD Actual Amount"] = (
+    expense_df["Actual"].abs()
+)
+
+
+# =====================================================
+# CALCULATED MEASURES
+# =====================================================
+
+# Positive variance means actual spending exceeds budget.
+
+expense_df["YTD Variance"] = (
+    expense_df["YTD Actual Amount"]
+    - expense_df["YTD Budget Amount"]
+)
+
+
+expense_df["YTD Variance %"] = (
+    expense_df["YTD Variance"]
+    / expense_df["YTD Budget Amount"].replace(
+        0, np.nan
+    )
+) * 100
+
+
+# Annual Budget Utilization
+
+expense_df["Annual Budget Utilization %"] = (
+    expense_df["YTD Actual Amount"]
+    / expense_df["Annual Budget Amount"].replace(
+        0, np.nan
+    )
+) * 100
+
+
+# YTD Budget Utilization
+
+expense_df["YTD Budget Utilization %"] = (
+    expense_df["YTD Actual Amount"]
+    / expense_df["YTD Budget Amount"].replace(
+        0, np.nan
+    )
+) * 100
+
+
+# Annual Budget Remaining
+
+expense_df["Annual Budget Remaining"] = (
+    expense_df["Annual Budget Amount"]
+    - expense_df["YTD Actual Amount"]
+)
+
+
+# Expense Contribution
+
+total_ytd_actual = (
+    expense_df["YTD Actual Amount"].sum()
+)
+
+expense_df["Expense Contribution %"] = (
+    expense_df["YTD Actual Amount"]
+    / total_ytd_actual * 100
+    if total_ytd_actual > 0
+    else 0
+)
+
+
+# =====================================================
+# TOTAL VALUES
+# =====================================================
+
+total_annual_budget = (
+    expense_df["Annual Budget Amount"].sum()
+)
+
+total_ytd_budget = (
+    expense_df["YTD Budget Amount"].sum()
+)
+
+total_ytd_variance = (
+    total_ytd_actual - total_ytd_budget
+)
+
+annual_utilization = (
+    total_ytd_actual / total_annual_budget * 100
+    if total_annual_budget > 0
+    else np.nan
+)
+
+ytd_utilization = (
+    total_ytd_actual / total_ytd_budget * 100
+    if total_ytd_budget > 0
+    else np.nan
+)
+
+annual_remaining = (
+    total_annual_budget - total_ytd_actual
+)
+
+
+# =====================================================
+# FORMATTING FUNCTIONS
+# =====================================================
+
+def format_money(value):
+
+    if pd.isna(value):
+        return "N/A"
+
+    return f"LKR {value:,.0f}"
+
+
+def format_pct(value):
+
+    if pd.isna(value):
+        return "N/A"
+
+    return f"{value:.2f}%"
+
 
 # =====================================================
 # KPI CARDS
 # =====================================================
 
-total_expense = expense_df["Actual"].sum()
+st.subheader("Expense Performance Overview")
 
-largest_expense = expense_df.loc[
-    expense_df["Actual"].idxmax()
-]
+c1, c2, c3, c4 = st.columns(4)
 
-largest_category = largest_expense["Category"]
+with c1:
+    st.metric(
+        "Annual Expense Budget",
+        format_money(total_annual_budget)
+    )
 
-largest_value = largest_expense["Actual"]
+with c2:
+    st.metric(
+        "YTD Expense Budget",
+        format_money(total_ytd_budget)
+    )
 
-avg_expense = expense_df["Actual"].mean()
+with c3:
+    st.metric(
+        "YTD Actual Expense",
+        format_money(total_ytd_actual)
+    )
+
+with c4:
+    st.metric(
+        "YTD Budget Variance",
+        format_money(total_ytd_variance),
+        delta=format_money(total_ytd_variance),
+        delta_color="inverse"
+    )
+
+
+# =====================================================
+# BUDGET UTILIZATION KPIS
+# =====================================================
+
+st.divider()
+
+st.subheader("Budget Utilization")
 
 c1, c2, c3 = st.columns(3)
 
 with c1:
-
     st.metric(
-        "Total Expenses",
-        f"LKR {total_expense:,.0f}"
+        "Annual Budget Utilization",
+        format_pct(annual_utilization)
     )
 
 with c2:
-
     st.metric(
-        "Largest Expense",
-        largest_category
+        "YTD Budget Utilization",
+        format_pct(ytd_utilization)
     )
 
 with c3:
-
     st.metric(
-        "Largest Amount",
-        f"LKR {largest_value:,.0f}"
+        "Annual Budget Remaining",
+        format_money(annual_remaining)
     )
+
+
+# =====================================================
+# ANNUAL BUDGET UTILIZATION CHART
+# =====================================================
 
 st.divider()
 
-# =====================================================
-# PIE CHART
-# =====================================================
-
 st.subheader(
-    "Expense Composition"
+    "Annual Budget Utilization by Expense Category"
 )
 
-pie_fig = expense_pie_chart(
-    expense_df
+plot_df = expense_df.dropna(
+    subset=["Annual Budget Utilization %"]
+).sort_values(
+    "Annual Budget Utilization %",
+    ascending=True
+).copy()
+
+
+if not plot_df.empty:
+
+    plot_df["Utilization Label"] = (
+        plot_df["Annual Budget Utilization %"]
+        .apply(format_pct)
+    )
+
+    fig = px.bar(
+        plot_df,
+        x="Annual Budget Utilization %",
+        y="Category",
+        orientation="h",
+        text="Utilization Label",
+        color="Annual Budget Utilization %",
+        color_continuous_scale=[
+            "#22c55e",
+            "#f59e0b",
+            "#ef4444"
+        ],
+        custom_data=[
+            "Annual Budget Amount",
+            "YTD Actual Amount",
+            "YTD Budget Amount"
+        ]
+    )
+
+    fig.update_traces(
+        textposition="outside",
+        hovertemplate=(
+            "<b>%{y}</b><br>"
+            "Annual Budget Used: %{x:.2f}%<br>"
+            "Annual Budget: LKR %{customdata[0]:,.0f}<br>"
+            "YTD Actual: LKR %{customdata[1]:,.0f}<br>"
+            "YTD Budget: LKR %{customdata[2]:,.0f}"
+            "<extra></extra>"
+        )
+    )
+
+    fig.add_vline(
+        x=100,
+        line_dash="dash",
+        line_color="red",
+        annotation_text="100% Annual Budget"
+    )
+
+    fig.update_layout(
+        height=550,
+        xaxis_title="Annual Budget Utilization (%)",
+        yaxis_title="Expense Category",
+        coloraxis_showscale=False,
+        margin=dict(
+            l=20,
+            r=70,
+            t=40,
+            b=40
+        )
+    )
+
+    st.plotly_chart(
+        fig,
+        use_container_width=True
+    )
+
+else:
+    st.info(
+        "No expense categories have a valid annual budget."
+    )
+
+
+# =====================================================
+# EXPENSE COMPOSITION
+# =====================================================
+
+st.divider()
+
+st.subheader("YTD Expense Composition")
+
+composition_df = expense_df[
+    expense_df["YTD Actual Amount"] > 0
+].copy()
+
+
+if not composition_df.empty:
+
+    pie_fig = px.pie(
+        composition_df,
+        names="Category",
+        values="YTD Actual Amount",
+        hole=0.45,
+        color_discrete_sequence=px.colors.qualitative.Set2
+    )
+
+    pie_fig.update_traces(
+        textposition="inside",
+        textinfo="percent+label",
+        hovertemplate=(
+            "<b>%{label}</b><br>"
+            "YTD Actual: LKR %{value:,.0f}<br>"
+            "Expense Share: %{percent}"
+            "<extra></extra>"
+        )
+    )
+
+    pie_fig.update_layout(
+        title="Expense Contribution",
+        height=550,
+        showlegend=True,
+        legend_title="Expense Category"
+    )
+
+    st.plotly_chart(
+        pie_fig,
+        use_container_width=True
+    )
+
+else:
+    st.info(
+        "No expense data available for the composition chart."
+    )
+
+
+# =====================================================
+# EXPENSE RANKING
+# =====================================================
+
+st.divider()
+
+st.subheader("Largest Expense Categories")
+
+ranking_df = expense_df.sort_values(
+    "YTD Actual Amount",
+    ascending=True
+).copy()
+
+
+ranking_fig = px.bar(
+    ranking_df,
+    x="YTD Actual Amount",
+    y="Category",
+    orientation="h",
+    text="YTD Actual Amount",
+    color_discrete_sequence=["#2563eb"]
+)
+
+ranking_fig.update_traces(
+    texttemplate="LKR %{text:,.0f}",
+    textposition="outside"
+)
+
+ranking_fig.update_layout(
+    height=550,
+    xaxis_title="YTD Actual Expense (LKR)",
+    yaxis_title="",
+    margin=dict(
+        l=20,
+        r=100,
+        t=40,
+        b=40
+    )
 )
 
 st.plotly_chart(
-    pie_fig,
+    ranking_fig,
     use_container_width=True
 )
+
 
 # =====================================================
 # PARETO ANALYSIS
 # =====================================================
 
-st.subheader(
-    "Pareto Analysis (80/20 Rule)"
+st.divider()
+
+st.subheader("Expense Pareto Analysis")
+
+pareto_df = expense_df.sort_values(
+    "YTD Actual Amount",
+    ascending=False
+).copy()
+
+pareto_df["Cumulative Expense"] = (
+    pareto_df["YTD Actual Amount"].cumsum()
 )
 
-pareto_fig = pareto_chart(
-    expense_df[["Category", "Actual"]]
+pareto_df["Cumulative %"] = (
+    pareto_df["Cumulative Expense"]
+    / total_ytd_actual * 100
+    if total_ytd_actual > 0
+    else 0
+)
+
+
+pareto_fig = go.Figure()
+
+pareto_fig.add_trace(
+    go.Bar(
+        x=pareto_df["Category"],
+        y=pareto_df["YTD Actual Amount"],
+        name="YTD Expense",
+        marker_color="#2563eb",
+        hovertemplate=(
+            "<b>%{x}</b><br>"
+            "Expense: LKR %{y:,.0f}"
+            "<extra></extra>"
+        )
+    )
+)
+
+pareto_fig.add_trace(
+    go.Scatter(
+        x=pareto_df["Category"],
+        y=pareto_df["Cumulative %"],
+        mode="lines+markers",
+        name="Cumulative %",
+        yaxis="y2",
+        line=dict(
+            color="#ef4444",
+            width=3
+        ),
+        hovertemplate=(
+            "<b>%{x}</b><br>"
+            "Cumulative Share: %{y:.2f}%"
+            "<extra></extra>"
+        )
+    )
+)
+
+pareto_fig.update_layout(
+    height=550,
+    yaxis=dict(
+        title="Expense Amount (LKR)"
+    ),
+    yaxis2=dict(
+        title="Cumulative %",
+        overlaying="y",
+        side="right",
+        range=[0, 100]
+    ),
+    legend=dict(
+        orientation="h",
+        y=1.12
+    )
 )
 
 st.plotly_chart(
@@ -130,100 +1154,239 @@ st.plotly_chart(
     use_container_width=True
 )
 
-# =====================================================
-# EXPENSE RANKING
-# =====================================================
-
-st.subheader(
-    "Expense Ranking"
-)
-
-rank_fig = ranking_chart(
-    expense_df,
-    "Actual",
-    "Highest Expense Categories"
-)
-
-st.plotly_chart(
-    rank_fig,
-    use_container_width=True
-)
 
 # =====================================================
-# EXPENSE TABLE
+# DETAILED EXPENSE BREAKDOWN
 # =====================================================
 
-st.subheader(
-    "Expense Breakdown"
+st.divider()
+
+st.subheader("Detailed Expense Breakdown")
+
+# IMPORTANT:
+# Use expense_df, not the original df.
+# The calculated columns exist in expense_df.
+
+display_columns = [
+    "Category",
+    "Annual Budget Amount",
+    "YTD Budget Amount",
+    "YTD Actual Amount",
+    "YTD Variance",
+    "YTD Variance %",
+    "Annual Budget Utilization %",
+    "YTD Budget Utilization %",
+    "Annual Budget Remaining",
+    "Expense Contribution %"
+]
+
+expense_view = expense_df[
+    display_columns
+].copy()
+
+expense_view = expense_view.sort_values(
+    "YTD Actual Amount",
+    ascending=False
 )
-
-expense_view = expense_df.copy()
-
-expense_view["Variance %"] = (
-    expense_view["Variance"]
-    /
-    expense_view["Budget"].replace(0, 1)
-) * 100
 
 st.dataframe(
-    expense_view.sort_values(
-        "Actual",
-        ascending=False
-    ),
-    use_container_width=True
+    expense_view,
+    use_container_width=True,
+    hide_index=True,
+    column_config={
+        "Annual Budget Amount":
+            st.column_config.NumberColumn(
+                "Annual Budget (LKR)",
+                format="%.2f"
+            ),
+
+        "YTD Budget Amount":
+            st.column_config.NumberColumn(
+                "YTD Budget (LKR)",
+                format="%.2f"
+            ),
+
+        "YTD Actual Amount":
+            st.column_config.NumberColumn(
+                "YTD Actual (LKR)",
+                format="%.2f"
+            ),
+
+        "YTD Variance":
+            st.column_config.NumberColumn(
+                "YTD Variance (LKR)",
+                format="%.2f"
+            ),
+
+        "YTD Variance %":
+            st.column_config.NumberColumn(
+                "YTD Variance %",
+                format="%.2f%%"
+            ),
+
+        "Annual Budget Utilization %":
+            st.column_config.NumberColumn(
+                "Annual Budget Used %",
+                format="%.2f%%"
+            ),
+
+        "YTD Budget Utilization %":
+            st.column_config.NumberColumn(
+                "YTD Budget Used %",
+                format="%.2f%%"
+            ),
+
+        "Annual Budget Remaining":
+            st.column_config.NumberColumn(
+                "Annual Budget Remaining (LKR)",
+                format="%.2f"
+            ),
+
+        "Expense Contribution %":
+            st.column_config.NumberColumn(
+                "Expense Contribution %",
+                format="%.2f%%"
+            )
+    }
 )
+
 
 # =====================================================
-# MANAGEMENT INSIGHT
+# MANAGEMENT INSIGHTS
 # =====================================================
 
-st.subheader(
-    "Management Insight"
-)
+st.divider()
 
-top3 = (
+st.subheader("Management Insights")
 
-    expense_df
-    .sort_values(
-        "Actual",
-        ascending=False
-    )
-    .head(3)
-
-)
-
-top3_percentage = (
-    top3["Actual"].sum()
-    /
-    total_expense
-) * 100
+largest = expense_df.loc[
+    expense_df["YTD Actual Amount"].idxmax()
+]
 
 st.info(
     f"""
-The top 3 expense categories account for
-{top3_percentage:.2f}% of total expenses.
+**Largest Expense Category: {largest['Category']}**
 
-Largest expense category:
-{largest_category}
+YTD Actual: {format_money(largest['YTD Actual Amount'])}
 
-Actual Spend:
-LKR {largest_value:,.0f}
+Annual Budget: {format_money(largest['Annual Budget Amount'])}
 
-Management should prioritize cost reviews
-within these categories for the highest
-financial impact.
+Annual Budget Utilization:
+{format_pct(largest['Annual Budget Utilization %'])}
+
+Expense Contribution:
+{format_pct(largest['Expense Contribution %'])}
 """
 )
 
+
 # =====================================================
-# RAW DATA
+# HIGHEST YTD OVERSPEND
+# =====================================================
+
+overspent = expense_df[
+    expense_df["YTD Variance"] > 0
+].sort_values(
+    "YTD Variance",
+    ascending=False
+)
+
+
+if not overspent.empty:
+
+    worst = overspent.iloc[0]
+
+    st.warning(
+        f"""
+**Highest YTD Budget Overspend: {worst['Category']}**
+
+YTD Budget: {format_money(worst['YTD Budget Amount'])}
+
+YTD Actual: {format_money(worst['YTD Actual Amount'])}
+
+Overspend: {format_money(worst['YTD Variance'])}
+
+YTD Budget Utilization:
+{format_pct(worst['YTD Budget Utilization %'])}
+
+**Recommendation:**
+Investigate the reasons for this category exceeding
+its YTD budget and review relevant cost controls.
+"""
+    )
+
+else:
+
+    st.success(
+        "No YTD budget overspend detected "
+        "in the selected expense categories."
+    )
+
+
+# =====================================================
+# TOP THREE EXPENSE CONTRIBUTORS
+# =====================================================
+
+top3 = expense_df.sort_values(
+    "YTD Actual Amount",
+    ascending=False
+).head(3)
+
+top3_amount = (
+    top3["YTD Actual Amount"].sum()
+)
+
+top3_percentage = (
+    top3_amount / total_ytd_actual * 100
+    if total_ytd_actual > 0
+    else 0
+)
+
+st.info(
+    f"""
+**Top 3 Expense Concentration**
+
+The three largest expense categories account for
+**{top3_percentage:.2f}%** of the selected expenses.
+
+Combined YTD Expense:
+**{format_money(top3_amount)}**
+
+Management should prioritize reviewing these categories
+because they represent the largest share of spending.
+"""
+)
+
+
+# =====================================================
+# SOURCE DATA
 # =====================================================
 
 with st.expander(
-    "View Expense Dataset"
+    "View Original Excel Expense Values"
 ):
 
+    source_columns = [
+        "Category",
+        "Annual Budget",
+        "Budget",
+        "Actual"
+    ]
+
+    optional_columns = [
+        "Excel Row",
+        "Annual Budget Cell",
+        "YTD Budget Cell",
+        "YTD Actual Cell"
+    ]
+
+    source_columns += [
+        col for col in optional_columns
+        if col in expense_df.columns
+    ]
+
     st.dataframe(
-        expense_df,
-        use_container_width=True
+        expense_df[source_columns],
+        use_container_width=True,
+        hide_index=True
     )
