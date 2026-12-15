@@ -1236,7 +1236,7 @@ if not composition_df.empty:
 
     pie_fig.update_layout(
         title=dict(
-            text="Expense Contribution",
+            text="",
             x=0.5,
             xanchor="center"
         ),
