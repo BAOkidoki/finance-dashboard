@@ -364,15 +364,12 @@ def expense_pie_chart(df):
         df["Category"].isin(expense_categories)
     ].copy()
 
-    # Aggregate selected expense categories
     plot_df = (
         plot_df.groupby("Category", as_index=False)["Actual"].sum()
     )
 
-    # Convert negative expenses to positive
     plot_df["Expense Amount"] = plot_df["Actual"].abs()
 
-    # Remove zero-value categories
     plot_df = plot_df[
         plot_df["Expense Amount"] > 0
     ]
@@ -390,9 +387,10 @@ def expense_pie_chart(df):
 
     fig.update_traces(
         textposition="outside",
-        textinfo="percent+label",
+        textinfo="label+percent",
         textfont_size=13,
         automargin=True,
+        direction="clockwise",
         hovertemplate=(
             "<b>%{label}</b><br>"
             "Expense: LKR %{value:,.0f}<br>"
@@ -402,15 +400,16 @@ def expense_pie_chart(df):
     )
 
     fig.update_layout(
-        title="Expense Composition",
+        title="Expense Contribution",
         height=600,
-        showlegend=True,
-        legend_title="Expense Categories",
+        showlegend=False,
+        uniformtext_minsize=11,
+        uniformtext_mode="show",
         margin=dict(
-            l=100,
-            r=100,
+            l=130,
+            r=130,
             t=80,
-            b=60
+            b=80
         )
     )
 
