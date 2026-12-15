@@ -93,18 +93,18 @@ st.divider()
 # VARIANCE CHART
 # =====================================================
 
-st.subheader(
-    "YTD Variance Analysis"
-)
+# st.subheader(
+#     "YTD Variance Analysis"
+# )
 
-fig = variance_bar_chart(
-    variance_df
-)
+# fig = variance_bar_chart(
+#     variance_df
+# )
 
-interactive_insight_chart(
-    fig,
-    variance_df
-)
+# interactive_insight_chart(
+#     fig,
+#     variance_df
+# )
 
 # =====================================================
 # BUDGET VS ACTUAL
