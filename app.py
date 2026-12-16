@@ -72,7 +72,7 @@ with col1:
 
 with col2:
 
-    st.title("📊 Budget Analysis Dashboard")
+    st.title("Budget Analysis Dashboard 2026 - 2027")
 
     st.caption(
         """
